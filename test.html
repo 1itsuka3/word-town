@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sheet test</title>
+<style>body{font:18px system-ui;max-width:420px;margin:auto;padding:20px}input,button{font:inherit;width:100%;box-sizing:border-box;padding:12px;margin:6px 0}#out{font-size:22px;white-space:pre-line}</style></head>
+<body>
+<p>Paste the Google web app address (it ends in /exec):</p>
+<input id="url" placeholder="https://script.google.com/macros/s/.../exec">
+<button id="go">Test</button>
+<button id="copy">Copy test link for a student</button>
+<p id="out"></p>
+<script>
+const $=i=>document.getElementById(i);
+if(location.hash.length>1)$('url').value=decodeURIComponent(location.hash.slice(1));
+const ok=()=>{const u=$('url').value.trim();if(!/^https:\/\/script\.google\.com\/.+\/exec$/.test(u)){$('out').textContent='The address must start with https://script.google.com and end in /exec';return null}return u};
+$('go').onclick=async()=>{const u=ok();if(!u)return;$('out').textContent='Testing...';
+ const stop=new AbortController();const t=setTimeout(()=>stop.abort(),20000);
+ try{const a=await(await fetch(u,{method:'POST',body:'test '+new Date().toISOString(),signal:stop.signal})).text();
+  const b=await(await fetch(u,{signal:stop.signal})).text();
+  $('out').textContent=a==='saved'&&b.startsWith('rows:')?'✅ It works. Saved and read back ('+b+').':'❌ Google answered, but not as expected. Check the script and "Anyone" access.'}
+ catch(e){$('out').textContent='❌ Could not reach Google from this connection, or access is not set to "Anyone".'}
+ clearTimeout(t)};
+$('copy').onclick=async()=>{const u=ok();if(!u)return;const l=location.href.split('#')[0]+'#'+encodeURIComponent(u);try{await navigator.clipboard.writeText(l);$('out').textContent='Link copied.'}catch(e){$('out').textContent=l}};
+</script></body></html>
