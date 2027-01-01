@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<script>(function(){var m=location.hash.slice(1);if(/^[a-z0-9-]+$/i.test(m)&&['friends','harbor','student-a','student-b'].indexOf(m)<0){window.WHO=m;document.write('<script src="s-'+m+'.js?v='+Math.floor(Date.now()/6e5)+'"><\/script>')}})()</script>
+<script>(function(){var m=location.hash.slice(1);if(/^[a-z0-9-]+$/i.test(m)&&['friends','harbor','arena','student-a','student-b'].indexOf(m)<0){window.WHO=m;document.write('<script src="s-'+m+'.js?v='+Math.floor(Date.now()/6e5)+'"><\/script>')}})()</script>
 <title>Word Town</title>
 <meta name="claude:search" content="A 3D block-style A1 English vocabulary game. Walk a character around a pastel island, hear words to earn buildings, then defend the town from fog creatures by choosing the right word. A small tower-defense town builder.">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
@@ -752,7 +752,7 @@ function weather(dt){const fight=phase==='defend';mood+=((fight?1:0)-mood)*Math.
  if(ac&&!wind){const b=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const src=ac.createBufferSource(),f=ac.createBiquadFilter();wind=ac.createGain();wind.gain.value=0;src.buffer=b;src.loop=true;f.type='bandpass';f.frequency.value=350;src.connect(f).connect(wind).connect(ac.destination);src.start()}
  if(wind)wind.gain.value=on.music&&!paused?mood*(.05+.025*Math.sin(t*.8)):0;
  const c=$('count');c.hidden=!fight;if(fight)c.textContent='🌫️ مه باقی‌مونده: '+(fogs.length+toSpawn.length)}
-function loop(){let dt=Math.min(clock.getDelta(),.05);stakes(dt);weather(dt);life(dt);extra(dt);if(paused)dt=0;if(freeze>0){freeze-=dt;dt=0}t+=dt;
+function loop(){if(window.ARENA)return;let dt=Math.min(clock.getDelta(),.05);stakes(dt);weather(dt);life(dt);extra(dt);if(paused)dt=0;if(freeze>0){freeze-=dt;dt=0}t+=dt;
  let x=jx+(keys.d||keys.arrowright||0)-(keys.a||keys.arrowleft||0),z=jz+(keys.s||keys.arrowdown||0)-(keys.w||keys.arrowup||0);const l=Math.hypot(x,z),p=hero.position;
  if(l>.15){if(l>1){x/=l;z/=l}const sp=7+(S.up.speed||0)*1.5;walk(p,x*dt*sp,z*dt*sp);hero.rotation.y=Math.atan2(x,z);legs.forEach((m,i)=>m.rotation.x=Math.sin(t*14+i*3.14)*.7);p.y=Math.abs(Math.sin(t*14))*.08}else legs.forEach(m=>m.rotation.x=0);
  if(pet){const d=pet.position.distanceTo(p);if(d>1.8)pet.position.lerp(p,dt*2.5);pet.rotation.y=Math.atan2(p.x-pet.position.x,p.z-pet.position.z)-1.57}
@@ -771,4 +771,5 @@ function loop(){let dt=Math.min(clock.getDelta(),.05);stakes(dt);weather(dt);lif
  const fit=Math.max(1,.52/cam.aspect)*(cam.aspect>1?.85:1),Z=zoom*fit;cam.position.lerp(new T.Vector3(p.x,19*Z,p.z+17*Z),.08);cam.lookAt(cam.position.x,0,cam.position.z-18*Z);
  if(fly>0){fly-=dt;const a=(6-fly)/6*6.283;cam.position.set(Math.sin(a)*24,17,Math.cos(a)*24);cam.lookAt(0,1,0)}let sx=0,sy=0;if(shake>0){shake=Math.max(0,shake-.025);sx=(R()-.5)*shake;sy=(R()-.5)*shake}cam.position.x+=sx;cam.position.y+=sy;ren.render(scene,cam);cam.position.x-=sx;cam.position.y-=sy;requestAnimationFrame(loop)}
 cam.position.set(0,19,20);loop();
+if(location.hash==='#arena'){const a=document.createElement('script');a.src='arena.js?v='+Date.now();document.body.append(a)}
 </script></body></html>
